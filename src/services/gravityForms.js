@@ -12,17 +12,13 @@ const gf = axios.create({
 /**
  * Find the GF entry linked to a WooCommerce order.
  *
- * The "Gravity Forms Product Add-Ons for WooCommerce" plugin stores the GF
- * entry ID in the WooCommerce order meta under the key "_gravity_form_data"
- * or similar. The most reliable approach via the REST API is to search all
- * forms for an entry whose source_url contains the order ID, or to use the
- * WooCommerce order meta directly.
+ * The "Gravity Forms Product Add-Ons for WooCommerce" plugin writes back the
+ * WooCommerce order ID to the GF entry meta table under the key
+ * "woocommerce_order_number". We can search all entries across all forms
+ * using that meta key, which is more reliable than searching by order item
+ * meta on the WooCommerce side.
  *
- * For now we search all known self-serve form IDs by the order's source URL
- * pattern. Once we confirm the exact link mechanism via phpMyAdmin, this can
- * be tightened.
- *
- * TODO: confirm exact WooCommerce order meta key that holds the GF entry ID.
+ * Reference: wp_6_gf_entry_meta.meta_key = "woocommerce_order_number"
  */
 const SELF_SERVE_FORM_IDS = [2, 3, 5, 8, 9, 10, 11];
 
@@ -32,7 +28,7 @@ async function getEntryByOrderId(orderId) {
       params: {
         search: JSON.stringify({
           field_filters: [
-            { key: "created_by", value: String(orderId), operator: "is" },
+            { key: "woocommerce_order_number", value: String(orderId), operator: "is" },
           ],
         }),
       },
