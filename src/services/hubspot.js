@@ -39,7 +39,7 @@ async function createDeal({ orderId, contactId, total, campaignProperties }) {
     amount: total,
     pipeline: "1084564201",  // Internal Sales pipeline
     dealstage: "1699613409", // Self Service Campaign Won
-    woo_order_id: String(orderId),
+    // woo_order_id: String(orderId), // TODO: create this custom property in HubSpot first
     ...campaignProperties,
   };
 
