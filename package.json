@@ -1,0 +1,22 @@
+{
+  "name": "js-self-serve-backend",
+  "version": "0.1.0",
+  "description": "WooCommerce + Gravity Forms → HubSpot integration backend for January Spring self-serve",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "keywords": [],
+  "license": "PRIVATE",
+  "dependencies": {
+    "@hubspot/api-client": "^12.0.1",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
