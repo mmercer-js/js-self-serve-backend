@@ -1,5 +1,6 @@
 const axios = require("axios");
 const config = require("../config");
+const { getGfEntryIdForOrder } = require("./woocommerce");
 
 const gf = axios.create({
   baseURL: config.gravityForms.baseUrl,
@@ -12,36 +13,27 @@ const gf = axios.create({
 /**
  * Find the GF entry linked to a WooCommerce order.
  *
- * The "Gravity Forms Product Add-Ons for WooCommerce" plugin writes back the
- * WooCommerce order ID to the GF entry meta table under the key
- * "woocommerce_order_number". We can search all entries across all forms
- * using that meta key, which is more reliable than searching by order item
- * meta on the WooCommerce side.
- *
- * Reference: wp_6_gf_entry_meta.meta_key = "woocommerce_order_number"
+ * Uses the WooCommerce REST API to get the GF entry ID from the order item
+ * meta key "_gravity_forms_history", then fetches the entry directly by ID.
+ * The entry object includes a form_id field which tells us which form it
+ * came from — needed for field mapping.
  */
-const SELF_SERVE_FORM_IDS = [2, 3, 5, 8, 9, 10, 11];
-
 async function getEntryByOrderId(orderId) {
-  for (const formId of SELF_SERVE_FORM_IDS) {
-    const { data } = await gf.get(`/forms/${formId}/entries`, {
-      params: {
-        search: JSON.stringify({
-          field_filters: [
-            { key: "woocommerce_order_number", value: String(orderId), operator: "is" },
-          ],
-        }),
-      },
-    });
+  const entryId = await getGfEntryIdForOrder(orderId);
 
-    const entry = data.entries?.[0];
-    if (entry) {
-      return { formId, entry };
-    }
+  if (!entryId) {
+    console.warn(`No GF entry ID found in WooCommerce order #${orderId}`);
+    return null;
   }
 
-  console.warn(`No GF entry found for order #${orderId}`);
-  return null;
+  const { data: entry } = await gf.get(`/entries/${entryId}`);
+
+  if (!entry || !entry.form_id) {
+    console.warn(`GF entry ${entryId} not found or missing form_id`);
+    return null;
+  }
+
+  return { formId: entry.form_id, entry };
 }
 
 module.exports = { getEntryByOrderId };
