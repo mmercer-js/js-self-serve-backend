@@ -17,7 +17,7 @@ module.exports = {
 
   gravityForms: {
     baseUrl: process.env.GF_BASE_URL,
-    consumerKey: process.env.GF_CONSUMER_KEY,
-    consumerSecret: process.env.GF_CONSUMER_SECRET,
+    wpUsername: process.env.WP_USERNAME,
+    wpAppPassword: process.env.WP_APP_PASSWORD,
   },
 };

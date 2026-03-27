@@ -33,28 +33,21 @@ async function findOrCreateContact({ email, firstName, lastName, company, phone 
   });
 }
 
-async function createDeal({ orderId, contactId, total, campaignFields }) {
+async function createDeal({ orderId, contactId, total, campaignProperties }) {
   const properties = {
-    dealname: campaignFields?.campaignName || `Self-Serve Order #${orderId}`,
+    dealname: campaignProperties?.campaign_name__master_ || `Self-Serve Order #${orderId}`,
     amount: total,
-    pipeline: "default", // TODO: map to correct pipeline
-    dealstage: "appointmentscheduled", // TODO: map to correct stage
+    pipeline: "default", // TODO: replace with real Sales Pipeline ID
+    dealstage: "appointmentscheduled", // TODO: replace with real self-serve pending stage ID
     woo_order_id: String(orderId),
+    ...campaignProperties,
   };
-
-  // Map any campaign-specific fields from Gravity Forms
-  if (campaignFields) {
-    if (campaignFields.startDate) properties.campaign_start_date = campaignFields.startDate;
-    if (campaignFields.impressions) properties.campaign_impressions = campaignFields.impressions;
-    if (campaignFields.targeting) properties.campaign_targeting = campaignFields.targeting;
-    if (campaignFields.clickUrl) properties.campaign_click_url = campaignFields.clickUrl;
-  }
 
   const deal = await client.crm.deals.basicApi.create({ properties });
 
-  // Associate deal with contact
+  // Associate deal → contact (USER_DEFINED assoc ID 45 per project spec)
   await client.crm.deals.associationsApi.create(deal.id, "contacts", contactId, [
-    { associationCategory: "HUBSPOT_DEFINED", associationTypeId: 3 },
+    { associationCategory: "USER_DEFINED", associationTypeId: 45 },
   ]);
 
   return deal;

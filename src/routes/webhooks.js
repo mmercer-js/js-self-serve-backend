@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const config = require("../config");
 const gravityForms = require("../services/gravityForms");
 const hubspot = require("../services/hubspot");
+const { mapEntryToHubSpotProperties } = require("../fieldMap");
 
 const router = Router();
 
@@ -30,9 +31,14 @@ router.post("/woo/order-created", verifyWooSignature, async (req, res) => {
     console.log(`Received order #${order.id}`);
 
     // 1. Look up the Gravity Forms entry linked to this order
-    const gfEntry = await gravityForms.getEntryByOrderId(order.id);
+    const gfResult = await gravityForms.getEntryByOrderId(order.id);
 
-    // 2. Find or create contact in HubSpot
+    // 2. Map GF fields → HubSpot deal properties
+    const campaignProperties = gfResult
+      ? mapEntryToHubSpotProperties(gfResult.formId, gfResult.entry)
+      : {};
+
+    // 3. Find or create contact in HubSpot
     const contact = await hubspot.findOrCreateContact({
       email: order.billing?.email,
       firstName: order.billing?.first_name,
@@ -41,12 +47,12 @@ router.post("/woo/order-created", verifyWooSignature, async (req, res) => {
       phone: order.billing?.phone,
     });
 
-    // 3. Create a deal in HubSpot with campaign details from GF
+    // 4. Create a deal in HubSpot with campaign details from GF
     const deal = await hubspot.createDeal({
       orderId: order.id,
       contactId: contact.id,
       total: order.total,
-      campaignFields: gfEntry,
+      campaignProperties,
     });
 
     console.log(`Created HubSpot deal ${deal.id} for order #${order.id}`);

@@ -2,6 +2,9 @@ node_modules/
 .env
 .DS_Store
 
+# Generated output
+gf-fields.csv
+
 # Reference/context files
 HubSpot Contacts Export Mar 20 2026/
 HubSpot Context Catchup Transcript.txt
