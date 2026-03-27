@@ -37,8 +37,8 @@ async function createDeal({ orderId, contactId, total, campaignProperties }) {
   const properties = {
     dealname: campaignProperties?.campaign_name__master_ || `Self-Serve Order #${orderId}`,
     amount: total,
-    pipeline: "default", // TODO: replace with real Sales Pipeline ID
-    dealstage: "appointmentscheduled", // TODO: replace with real self-serve pending stage ID
+    pipeline: "1084564201",  // Internal Sales pipeline
+    dealstage: "1699613409", // Self Service Campaign Won
     woo_order_id: String(orderId),
     ...campaignProperties,
   };
