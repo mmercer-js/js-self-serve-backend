@@ -1,3 +1,9 @@
 node_modules/
 .env
 .DS_Store
+
+# Reference/context files
+HubSpot Contacts Export Mar 20 2026/
+HubSpot Context Catchup Transcript.txt
+JS API Lemonbar Example Data/
+Self-Serve Backend Exploration Transcript.txt
